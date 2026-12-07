@@ -1,1 +1,2761 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Word Family &amp; Idiom Master</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Speaker button active pulse animation */
+    @keyframes speakerPulse {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); transform: scale(1.08); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); transform: scale(1); }
+    }
+    .speaking-active {
+      animation: speakerPulse 1.1s infinite ease-in-out;
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+      border-color: #4338ca !important;
+    }
+    /* Hide scrollbar for horizontal quick nav pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- Hidden File Input for Import JSON -->
+  <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- ==================== API KEY SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 my-auto overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/80">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Cài đặt Gemini API Key</h3>
+            <p class="text-xs text-slate-500">Lưu cục bộ trên trình duyệt (localStorage) • Tự động ưu tiên Free Tier</p>
+          </div>
+        </div>
+        <button id="settings-close-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="Đóng cài đặt">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+        <!-- API Key Input -->
+        <div class="space-y-1.5">
+          <label for="api-key-input" class="block text-sm font-bold text-slate-800">Gemini API Key</label>
+          <div class="relative">
+            <input
+              id="api-key-input"
+              type="password"
+              autocomplete="off"
+              placeholder="AIzaSy..."
+              class="w-full pl-4 pr-12 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+            />
+            <button id="toggle-key-visibility-btn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition" title="Ẩn / Hiện API Key">
+              <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-icon-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Key chỉ lưu duy nhất trong trình duyệt của bạn, không gửi đi bất kỳ máy chủ trung gian nào.</p>
+        </div>
+
+        <!-- Model Selection + Scan Button -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="model-select" class="block text-sm font-bold text-slate-800">Model Gemini đang dùng</label>
+            <button id="scan-models-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Quét &amp; Chọn model Free Tier tốt nhất</span>
+            </button>
+          </div>
+
+          <select id="model-select" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition cursor-pointer">
+            <!-- Dynamically populated -->
+          </select>
+
+          <!-- Custom Model Input (shown only when '__custom__' selected) -->
+          <div id="custom-model-wrapper" class="hidden pt-1">
+            <input
+              id="custom-model-input"
+              type="text"
+              placeholder="Nhập tên model thủ công (VD: gemini-3.8-flash-lite)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brand-300 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            />
+          </div>
+
+          <!-- Scanned Models Badges Preview -->
+          <div id="scanned-models-summary" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Kết quả xếp hạng model theo Free Tier:</span>
+              <span id="scanned-models-count" class="text-slate-500 font-semibold"></span>
+            </div>
+            <div id="scanned-models-pills" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Live Connection & Fallback Status Box -->
+        <div id="settings-status-box" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <button id="clear-key-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+            Xóa Key
+          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="test-connection-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+              Kiểm tra kết nối
+            </button>
+            <button id="save-settings-btn" type="button" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition cursor-pointer">
+              Lưu cấu hình
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Guide for New Users -->
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-4 space-y-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-900">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Hướng dẫn 3 bước lấy Gemini API Key miễn phí
+          </div>
+          <ol class="text-xs text-slate-700 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Truy cập <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-bold text-brand-700 underline hover:text-brand-900">Google AI Studio (aistudio.google.com/apikey)</a> và đăng nhập bằng tài khoản Google.</li>
+            <li>Nhấn nút <strong>Create API key</strong> → chọn dự án có sẵn (hoặc tạo mới) → sao chép chuỗi bắt đầu bằng <code class="px-1 py-0.5 bg-white rounded border border-amber-200 font-mono">AIza...</code>.</li>
+            <li>Dán vào ô trên, nhấn <strong>Quét &amp; Chọn model Free Tier tốt nhất</strong> rồi bấm <strong>Kiểm tra kết nối</strong> và <strong>Lưu cấu hình</strong>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (No browser confirm()) -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Xóa khỏi Kho từ đã lưu?</h3>
+          <p class="text-sm text-slate-600 mt-1">
+            Bạn có chắc muốn xóa <strong id="delete-modal-term" class="text-slate-900"></strong> khỏi kho lưu trữ không? Hành động này không thể hoàn tác.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button id="delete-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Hủy bỏ
+        </button>
+        <button id="delete-confirm-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm cursor-pointer">
+          Xóa ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <!-- Main App Wrapper -->
+  <div class="flex flex-1 min-h-screen w-full">
+
+    <!-- ==================== LEFT SIDEBAR (SAVED LIBRARY - LOCALSTORAGE) ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-80 max-w-[86vw] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none shrink-0">
+      <!-- Sidebar Header -->
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 leading-tight">Kho từ đã lưu</h2>
+            <p class="text-xs text-slate-500 mt-0.5"><span id="saved-count">0</span> mục (localStorage)</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" type="button" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Đóng thanh bên">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sidebar Search & Filter -->
+      <div class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/70">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="sidebar-search" type="text" placeholder="Lọc nhanh từ đã lưu..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+        </div>
+        <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" data-filter="all" class="sidebar-filter-btn py-1.5 rounded-lg bg-white text-brand-700 shadow-xs transition cursor-pointer">Tất cả</button>
+          <button type="button" data-filter="word" class="sidebar-filter-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Word Family</button>
+          <button type="button" data-filter="idiom" class="sidebar-filter-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Idiom</button>
+        </div>
+      </div>
+
+      <!-- Saved Items List -->
+      <div id="saved-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Sidebar Footer: Import & Export JSON -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50 grid grid-cols-2 gap-2">
+        <button id="import-json-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition cursor-pointer" title="Nhập dữ liệu từ tệp JSON sao lưu">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Nhập JSON
+        </button>
+        <button id="export-json-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition cursor-pointer" title="Xuất toàn bộ từ đã lưu về máy dạng JSON">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Xuất JSON
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT MAIN CONTENT ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="open-sidebar-btn" type="button" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer" aria-label="Mở kho từ đã lưu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5">
+                <span class="text-brand-600">IELTS</span> Word Family &amp; Idiom Master
+              </h1>
+              <p class="text-xs text-slate-500 hidden sm:block">Phân tích chuyên sâu IELTS 5.5+ • Loa chuẩn Anh-Mỹ • Auto-Fallback Free Tier</p>
+            </div>
+          </div>
+
+          <!-- Header Right Controls: Speech Speed + API Key Status Button -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- US English Speech Rate Controller -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+              <span class="text-xs font-semibold text-slate-500 pl-2 hidden md:inline">Giọng Mỹ:</span>
+              <button id="speed-10-btn" type="button" data-rate="1.0" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-xs transition cursor-pointer">
+                1.0x
+              </button>
+              <button id="speed-075-btn" type="button" data-rate="0.75" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                0.75x Chậm
+              </button>
+            </div>
+
+            <!-- Prominent API Key Status Button -->
+            <button id="open-settings-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition shadow-xs cursor-pointer">
+              <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+              <span id="api-status-label" class="max-w-[180px] sm:max-w-[230px] truncate">Cài đặt API Key</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 px-4 sm:px-6 py-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+
+          <!-- Search & Mode Selection Card -->
+          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+            <form id="search-form" class="space-y-3">
+              <div class="flex flex-col md:flex-row gap-3">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                  <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <input
+                    id="search-input"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Nhập từ vựng, cụm từ hoặc idiom (VD: develop, sustainable, drop the ball)..."
+                    class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm sm:text-base font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+                    required
+                  />
+                </div>
+
+                <!-- Mode Selector -->
+                <div class="md:w-56">
+                  <select id="mode-select" class="w-full h-full px-3.5 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition cursor-pointer">
+                    <option value="auto">Tự động nhận diện (Auto)</option>
+                    <option value="word">Word Family IELTS 5.5+</option>
+                    <option value="idiom">Idiom chuyên sâu</option>
+                  </select>
+                </div>
+
+                <!-- Submit Button -->
+                <button id="search-submit-btn" type="submit" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm shadow-brand-600/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span>Tra cứu với Gemini</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Quick Sample Pills -->
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Gợi ý nhanh:</span>
+              <button type="button" data-sample="develop" data-sample-mode="word" class="sample-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200/70 transition cursor-pointer">develop</button>
+              <button type="button" data-sample="environment" data-sample-mode="word" class="sample-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200/70 transition cursor-pointer">environment</button>
+              <button type="button" data-sample="sustainable" data-sample-mode="word" class="sample-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200/70 transition cursor-pointer">sustainable</button>
+              <button type="button" data-sample="drop the ball" data-sample-mode="idiom" class="sample-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition cursor-pointer">drop the ball</button>
+              <button type="button" data-sample="ahead of the game" data-sample-mode="idiom" class="sample-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition cursor-pointer">ahead of the game</button>
+            </div>
+          </section>
+
+          <!-- Cache Hit Notice Banner -->
+          <div id="cache-banner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-emerald-800 text-sm font-medium">
+              <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Đã mở tức thì từ <strong>Kho từ đã lưu</strong> (không tốn lượt gọi Gemini API).</span>
+            </div>
+            <button id="banner-reanalyze-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition cursor-pointer">
+              Tra lại bằng AI
+            </button>
+          </div>
+
+          <!-- Loading State (with Live Auto-Fallback Progress) -->
+          <section id="loading-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm space-y-4">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-600">
+              <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Gemini đang phân tích chuyên sâu...</h3>
+              <p id="loading-subtitle" class="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
+                Đang tổng hợp Word Family, phiên âm chuẩn Mỹ, vị trí ngữ pháp, đồng/trái nghĩa, Collocations và Paraphrase IELTS 6.5+.
+              </p>
+            </div>
+            <!-- Live Fallback Notice inside Loading -->
+            <div id="loading-fallback-log" class="hidden max-w-xl mx-auto text-left rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-900 space-y-1"></div>
+            <div class="max-w-xl mx-auto space-y-2.5 animate-pulse pt-2">
+              <div class="h-3 bg-slate-200 rounded-full w-3/4 mx-auto"></div>
+              <div class="h-3 bg-slate-200 rounded-full w-full"></div>
+              <div class="h-3 bg-slate-200 rounded-full w-5/6 mx-auto"></div>
+            </div>
+          </section>
+
+          <!-- Error State (Detailed Fallback Log + Rate-Limit Link) -->
+          <section id="error-state" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-6 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-bold text-rose-900">Không thể hoàn tất tra cứu</h3>
+                <p id="error-message" class="text-sm text-rose-800 mt-1 break-words"></p>
+                <div id="error-attempts-box" class="hidden mt-3 rounded-xl bg-white/90 border border-rose-200 p-3.5 text-xs text-slate-700 space-y-2"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="error-retry-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">
+                Thử lại
+              </button>
+              <button id="error-open-settings-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition cursor-pointer">
+                Mở Cài đặt API Key
+              </button>
+              <a href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition">
+                Kiểm tra hạn mức tại ai.dev/rate-limit ↗
+              </a>
+            </div>
+          </section>
+
+          <!-- Result Container (Dynamically rendered) -->
+          <div id="result-container" class="hidden space-y-6 pb-12"></div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT (100% CLIENT-SIDE) ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, STORAGE KEYS & DEFAULT MODEL PRESETS
+    // =========================================================================
+    const STORAGE_KEYS = {
+      API_KEY: "ielts_master_gemini_api_key",
+      MODEL: "ielts_master_gemini_model",
+      LIBRARY: "ielts_master_saved_vocab_v2",
+      SEEDED: "ielts_master_seeded_develop_v1",
+      SCANNED_MODELS: "ielts_master_scanned_models_cache"
+    };
+
+    const DEFAULT_MODEL = "gemini-3.8-flash";
+
+    const PRESET_MODELS = [
+      { id: "gemini-3.8-flash", tier: 1, badge: "[Khuyên dùng Free Tier]" },
+      { id: "gemini-3.8-flash-lite", tier: 1, badge: "[Khuyên dùng Free Tier]" },
+      { id: "gemini-2.5-flash-lite", tier: 1, badge: "[Khuyên dùng Free Tier]" },
+      { id: "gemini-2.5-flash", tier: 1, badge: "[Khuyên dùng Free Tier]" },
+      { id: "gemini-2.0-flash-lite", tier: 1, badge: "[Khuyên dùng Free Tier]" },
+      { id: "gemini-2.0-flash", tier: 1, badge: "[Khuyên dùng Free Tier]" }
+    ];
+
+    // Keywords of non-text-JSON models to exclude when scanning /v1beta/models
+    const EXCLUDED_MODEL_KEYWORDS = [
+      "embedding", "imagen", "veo", "tts", "audio",
+      "robotics", "computer-use", "aqa", "lyria", "whisper", "learnlm"
+    ];
+
+    // Pre-seeded complete 7-section sample data for "develop"
+    const SEED_DEVELOP_ENTRY = {
+      _docId: "word_develop",
+      type: "word",
+      term: "develop",
+      shortMeaning: "Phát triển, mở rộng, xây dựng, hình thành",
+      savedAt: Date.now(),
+      rootInfo: {
+        partOfSpeech: "Verb (Nội & Ngoại động từ)",
+        ipaUs: "/dɪˈvel.əp/",
+        vietnamesePronunciation: "đì-VE-lập",
+        usPronunciationTip: "Nhấn mạnh âm tiết thứ 2 (VE), âm 'p' ở cuối bật hơi nhẹ. Không đọc dư âm 'e' ở cuối.",
+        englishMeaning: "To grow or cause to grow and become more mature, advanced, or elaborate; to start to exist or create something new.",
+        vietnameseMeaning: "Phát triển, mở rộng, xây dựng, hoặc hình thành (một kỹ năng, thói quen, sản phẩm, căn bệnh).",
+        ieltsUsage: "Xuất hiện dày đặc trong Writing Task 2 (chủ đề Giáo dục, Kinh tế, Công nghệ, Sức khỏe) và Speaking Part 1–3 (kỹ năng cá nhân, sự thay đổi của thành phố).",
+        ieltsExampleEn: "Governments should invest heavily in education to develop a skilled workforce.",
+        ieltsExampleVi: "Chính phủ nên đầu tư mạnh vào giáo dục để phát triển một lực lượng lao động có tay nghề."
+      },
+      rootPositions: [
+        {
+          positionName: "Sau Chủ ngữ (Nội động từ - không cần tân ngữ)",
+          explanation: "Diễn tả sự vật tự lớn mạnh hoặc tiến triển theo thời gian.",
+          exampleEn: "Technology develops rapidly in the modern world.",
+          exampleVi: "Công nghệ phát triển nhanh chóng trong thế giới hiện đại."
+        },
+        {
+          positionName: "Giữa Chủ ngữ và Tân ngữ (Ngoại động từ)",
+          explanation: "Chủ thể chủ động tạo ra hoặc rèn luyện một đối tượng cụ thể.",
+          exampleEn: "Children develop social skills through playing with peers.",
+          exampleVi: "Trẻ em phát triển kỹ năng xã hội thông qua việc chơi với bạn bè."
+        },
+        {
+          positionName: "Sau Động từ khuyết thiếu (can, should, must, will...)",
+          explanation: "Động từ giữ nguyên thể không 'to'.",
+          exampleEn: "Regular reading can develop critical thinking.",
+          exampleVi: "Đọc sách thường xuyên có thể phát triển tư duy phản biện."
+        },
+        {
+          positionName: "Sau 'to' (to-infinitive) chỉ mục đích hoặc sau động từ",
+          explanation: "Dùng sau các động từ như plan, aim, strive, want...",
+          exampleEn: "The company plans to develop an eco-friendly electric car.",
+          exampleVi: "Công ty lên kế hoạch phát triển một chiếc ô tô điện thân thiện với môi trường."
+        }
+      ],
+      wordFamily: [
+        {
+          word: "development",
+          partOfSpeech: "Noun",
+          ipaUs: "/dɪˈvel.əp.mənt/",
+          usPronunciationTip: "Đọc: đì-VE-lập-mần(t), âm 't' cuối chặn hơi nhẹ theo giọng Mỹ.",
+          vietnameseMeaning: "Sự phát triển, quá trình mở rộng; khu đô thị/dự án mới",
+          positions: [
+            {
+              positionName: "Làm Chủ ngữ (đầu câu)",
+              exampleEn: "Development in rural areas requires government funding.",
+              exampleVi: "Sự phát triển ở vùng nông thôn đòi hỏi nguồn vốn từ chính phủ."
+            },
+            {
+              positionName: "Làm Tân ngữ (sau động từ)",
+              exampleEn: "Poor nutrition hinders the development of young children.",
+              exampleVi: "Dinh dưỡng kém cản trở sự phát triển của trẻ nhỏ."
+            },
+            {
+              positionName: "Đứng sau Giới từ (on, in, of, for...)",
+              exampleEn: "We need to focus on sustainable development.",
+              exampleVi: "Chúng ta cần tập trung vào sự phát triển bền vững."
+            },
+            {
+              positionName: "Làm Bổ ngữ (sau động từ nối 'be')",
+              exampleEn: "This new vaccine is a major development in medicine.",
+              exampleVi: "Loại vắc-xin mới này là một bước tiến lớn trong y học."
+            }
+          ]
+        },
+        {
+          word: "developer",
+          partOfSpeech: "Noun (chỉ người/tổ chức)",
+          ipaUs: "/dɪˈvel.ə.pɚ/",
+          usPronunciationTip: "Cuối từ có âm /ɚ/ cong lưỡi đặc trưng của tiếng Anh-Mỹ.",
+          vietnameseMeaning: "Nhà phát triển (phần mềm, ứng dụng, bất động sản)",
+          positions: [
+            {
+              positionName: "Làm Chủ ngữ",
+              exampleEn: "Software developers are in high demand globally.",
+              exampleVi: "Các nhà phát triển phần mềm đang có nhu cầu cao trên toàn cầu."
+            },
+            {
+              positionName: "Làm Tân ngữ",
+              exampleEn: "The city hired a private developer to build the new park.",
+              exampleVi: "Thành phố đã thuê một nhà phát triển tư nhân để xây công viên mới."
+            },
+            {
+              positionName: "Làm Bổ ngữ (sau 'be')",
+              exampleEn: "My brother is a senior web developer.",
+              exampleVi: "Anh trai tôi là một nhà phát triển web cấp cao."
+            }
+          ]
+        },
+        {
+          word: "developed",
+          partOfSpeech: "Adjective",
+          ipaUs: "/dɪˈvel.əpt/",
+          usPronunciationTip: "Đuôi '-ed' sau âm vô thanh /p/ đọc là /t/: đì-VE-lập(t).",
+          vietnameseMeaning: "Đã phát triển, tiên tiến",
+          positions: [
+            {
+              positionName: "Đứng trước Danh từ",
+              exampleEn: "Developed countries often face aging populations.",
+              exampleVi: "Các quốc gia phát triển thường đối mặt với tình trạng già hóa dân số."
+            },
+            {
+              positionName: "Đứng sau Động từ nối (be, become, seem...)",
+              exampleEn: "The public transport system here is highly developed.",
+              exampleVi: "Hệ thống giao thông công cộng ở đây rất phát triển."
+            }
+          ]
+        },
+        {
+          word: "developing",
+          partOfSpeech: "Adjective",
+          ipaUs: "/dɪˈvel.ə.pɪŋ/",
+          usPronunciationTip: "Đọc rõ 4 âm tiết: đì-VE-lơ-ping.",
+          vietnameseMeaning: "Đang phát triển",
+          positions: [
+            {
+              positionName: "Đứng trước Danh từ",
+              exampleEn: "Developing nations need more access to clean water.",
+              exampleVi: "Các quốc gia đang phát triển cần tiếp cận nhiều hơn với nước sạch."
+            },
+            {
+              positionName: "Đứng sau Động từ nối",
+              exampleEn: "The local economy is still developing, so jobs are limited.",
+              exampleVi: "Nền kinh tế địa phương vẫn đang phát triển nên việc làm còn hạn chế."
+            }
+          ]
+        },
+        {
+          word: "underdeveloped",
+          partOfSpeech: "Adjective",
+          ipaUs: "/ˌʌn.dɚ.dɪˈvel.əpt/",
+          usPronunciationTip: "Cong lưỡi âm /dɚ/ giọng Mỹ, nhấn trọng âm chính ở 'VE'.",
+          vietnameseMeaning: "Kém phát triển, chưa phát triển đúng mức",
+          positions: [
+            {
+              positionName: "Đứng trước Danh từ",
+              exampleEn: "Charities often support underdeveloped regions.",
+              exampleVi: "Các tổ chức từ thiện thường hỗ trợ những khu vực kém phát triển."
+            },
+            {
+              positionName: "Đứng sau Động từ nối",
+              exampleEn: "Infrastructure in remote villages remains underdeveloped.",
+              exampleVi: "Cơ sở hạ tầng ở các ngôi làng xa xôi vẫn còn kém phát triển."
+            }
+          ]
+        },
+        {
+          word: "developmental",
+          partOfSpeech: "Adjective",
+          ipaUs: "/dɪˌvel.əpˈmen.t̬əl/",
+          usPronunciationTip: "Giọng Mỹ thường lướt nhẹ âm 't' sau 'n' (MEN-nồ).",
+          vietnameseMeaning: "Thuộc về sự phát triển (tâm lý, giáo dục, sinh học)",
+          positions: [
+            {
+              positionName: "Đứng trước Danh từ",
+              exampleEn: "Early childhood is a crucial developmental stage.",
+              exampleVi: "Tuổi thơ là một giai đoạn phát triển quan trọng."
+            }
+          ]
+        }
+      ],
+      synonyms: {
+        lowerBand: [
+          {
+            word: "grow",
+            band: "Band 4.5 - 5.0",
+            ipaUs: "/ɡroʊ/",
+            vietnameseMeaning: "Lớn lên, tăng trưởng",
+            exampleEn: "The city continues to grow every year.",
+            exampleVi: "Thành phố tiếp tục phát triển mỗi năm."
+          },
+          {
+            word: "improve",
+            band: "Band 4.5 - 5.0",
+            ipaUs: "/ɪmˈpruːv/",
+            vietnameseMeaning: "Cải thiện",
+            exampleEn: "Daily practice helps you improve your English.",
+            exampleVi: "Luyện tập hàng ngày giúp bạn cải thiện tiếng Anh."
+          }
+        ],
+        higherBand: [
+          {
+            word: "foster",
+            band: "Band 6.5 - 7.5+",
+            ipaUs: "/ˈfɑː.stɚ/",
+            vietnameseMeaning: "Thúc đẩy, nuôi dưỡng (kỹ năng, mối quan hệ)",
+            exampleEn: "Team sports foster a sense of cooperation among students.",
+            exampleVi: "Thể thao đồng đội thúc đẩy tinh thần hợp tác giữa học sinh."
+          },
+          {
+            word: "cultivate",
+            band: "Band 6.5 - 7.5+",
+            ipaUs: "/ˈkʌl.tə.veɪt/",
+            vietnameseMeaning: "Trau dồi, vun đắp (thói quen, văn hóa)",
+            exampleEn: "Schools should cultivate a love of reading from an early age.",
+            exampleVi: "Nhà trường nên vun đắp tình yêu đọc sách từ nhỏ."
+          },
+          {
+            word: "flourish",
+            band: "Band 7.0+",
+            ipaUs: "/ˈflɝː.ɪʃ/",
+            vietnameseMeaning: "Phát triển mạnh mẽ, hưng thịnh",
+            exampleEn: "Small businesses can flourish when taxes are reduced.",
+            exampleVi: "Các doanh nghiệp nhỏ có thể phát triển mạnh mẽ khi thuế được giảm."
+          }
+        ]
+      },
+      antonyms: [
+        {
+          word: "decline",
+          ipaUs: "/dɪˈklaɪn/",
+          vietnameseMeaning: "Suy giảm, đi xuống",
+          exampleEn: "Traditional print media has declined due to the internet.",
+          exampleVi: "Truyền thông in ấn truyền thống đã suy giảm do internet."
+        },
+        {
+          word: "deteriorate",
+          ipaUs: "/dɪˈtɪr.i.ə.reɪt/",
+          vietnameseMeaning: "Xuống cấp, trở nên tệ hơn",
+          exampleEn: "Air quality will deteriorate if traffic keeps increasing.",
+          exampleVi: "Chất lượng không khí sẽ xuống cấp nếu giao thông tiếp tục tăng."
+        },
+        {
+          word: "stagnate",
+          ipaUs: "/ˈstæɡ.neɪt/",
+          vietnameseMeaning: "Trì trệ, dậm chân tại chỗ",
+          exampleEn: "Without innovation, the economy may stagnate.",
+          exampleVi: "Nếu không có đổi mới, nền kinh tế có thể bị trì trệ."
+        },
+        {
+          word: "hinder",
+          ipaUs: "/ˈhɪn.dɚ/",
+          vietnameseMeaning: "Cản trở sự phát triển",
+          exampleEn: "Lack of funding can hinder scientific research.",
+          exampleVi: "Thiếu vốn có thể cản trở nghiên cứu khoa học."
+        }
+      ],
+      collocations: [
+        {
+          phrase: "sustainable development",
+          ipaUs: "/səˈsteɪ.nə.bəl dɪˈvel.əp.mənt/",
+          vietnameseMeaning: "Sự phát triển bền vững (cụm 'vàng' trong IELTS)",
+          exampleEn: "Renewable energy is essential for sustainable development.",
+          exampleVi: "Năng lượng tái tạo rất thiết yếu cho sự phát triển bền vững."
+        },
+        {
+          phrase: "develop into + Noun",
+          ipaUs: "/dɪˈvel.əp ˈɪn.tuː/",
+          vietnameseMeaning: "Phát triển thành cái gì",
+          exampleEn: "A small hobby can develop into a successful career.",
+          exampleVi: "Một sở thích nhỏ có thể phát triển thành sự nghiệp thành công."
+        },
+        {
+          phrase: "develop a habit / skill",
+          ipaUs: "/dɪˈvel.əp ə ˈhæb.ɪt/",
+          vietnameseMeaning: "Hình thành thói quen / phát triển kỹ năng",
+          exampleEn: "Students should develop the habit of reviewing notes daily.",
+          exampleVi: "Học sinh nên hình thành thói quen ôn lại ghi chép mỗi ngày."
+        },
+        {
+          phrase: "economic development",
+          ipaUs: "/ˌiː.kəˈnɑː.mɪk dɪˈvel.əp.mənt/",
+          vietnameseMeaning: "Sự phát triển kinh tế",
+          exampleEn: "Tourism plays a vital role in local economic development.",
+          exampleVi: "Du lịch đóng vai trò sống còn trong sự phát triển kinh tế địa phương."
+        }
+      ],
+      upgradeAndMistakes: {
+        paraphrase: {
+          band5En: "Learning a new language helps you develop your brain and get a better job.",
+          band65En: "Acquiring a second language fosters cognitive development and enhances career prospects.",
+          explanation: "Thay 'learn -> acquire', 'develop your brain -> foster cognitive development' (danh từ hóa + collocation học thuật), và 'get a better job -> enhance career prospects'."
+        },
+        commonMistakes: [
+          {
+            wrongSentence: "Vietnam is developed fast in recent years.",
+            correctSentence: "Vietnam has been developing rapidly in recent years.",
+            explanation: "Không dùng bị động 'is developed' để nói một quốc gia đang trên đà phát triển tự nhiên; phải dùng dạng chủ động 'developing'."
+          },
+          {
+            wrongSentence: "We want to develope a new software.",
+            correctSentence: "We want to develop new software.",
+            explanation: "Lỗi chính tả cực phổ biến: 'develop' KHÔNG có chữ 'e' ở cuối, và 'software' là danh từ không đếm được nên không dùng 'a'."
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let savedItems = [];
+    let currentResult = null;
+    let scannedModelsCache = []; // Array of { id, displayName, score, tier, badge }
+    let activeFilter = "all";
+    let sidebarSearchQuery = "";
+    let speechRate = 1.0;
+    let preferredUsVoice = null;
+    let activeSpeakingBtn = null;
+    let pendingDeleteId = null;
+
+    // DOM References
+    const sidebarEl = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+    const openSidebarBtn = document.getElementById("open-sidebar-btn");
+    const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+    const savedListEl = document.getElementById("saved-list");
+    const savedCountEl = document.getElementById("saved-count");
+    const sidebarSearchEl = document.getElementById("sidebar-search");
+    const exportJsonBtn = document.getElementById("export-json-btn");
+    const importJsonBtn = document.getElementById("import-json-btn");
+    const importJsonInput = document.getElementById("import-json-input");
+
+    const openSettingsBtn = document.getElementById("open-settings-btn");
+    const apiStatusDot = document.getElementById("api-status-dot");
+    const apiStatusLabel = document.getElementById("api-status-label");
+    const settingsModal = document.getElementById("settings-modal");
+    const settingsCloseBtn = document.getElementById("settings-close-btn");
+    const apiKeyInput = document.getElementById("api-key-input");
+    const toggleKeyVisibilityBtn = document.getElementById("toggle-key-visibility-btn");
+    const eyeIconOpen = document.getElementById("eye-icon-open");
+    const eyeIconClosed = document.getElementById("eye-icon-closed");
+    const modelSelect = document.getElementById("model-select");
+    const customModelWrapper = document.getElementById("custom-model-wrapper");
+    const customModelInput = document.getElementById("custom-model-input");
+    const scanModelsBtn = document.getElementById("scan-models-btn");
+    const scannedModelsSummary = document.getElementById("scanned-models-summary");
+    const scannedModelsCount = document.getElementById("scanned-models-count");
+    const scannedModelsPills = document.getElementById("scanned-models-pills");
+    const settingsStatusBox = document.getElementById("settings-status-box");
+    const testConnectionBtn = document.getElementById("test-connection-btn");
+    const saveSettingsBtn = document.getElementById("save-settings-btn");
+    const clearKeyBtn = document.getElementById("clear-key-btn");
+
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const modeSelect = document.getElementById("mode-select");
+    const searchSubmitBtn = document.getElementById("search-submit-btn");
+
+    const cacheBanner = document.getElementById("cache-banner");
+    const bannerReanalyzeBtn = document.getElementById("banner-reanalyze-btn");
+    const loadingState = document.getElementById("loading-state");
+    const loadingFallbackLog = document.getElementById("loading-fallback-log");
+    const errorState = document.getElementById("error-state");
+    const errorMessageEl = document.getElementById("error-message");
+    const errorAttemptsBox = document.getElementById("error-attempts-box");
+    const errorRetryBtn = document.getElementById("error-retry-btn");
+    const errorOpenSettingsBtn = document.getElementById("error-open-settings-btn");
+    const resultContainer = document.getElementById("result-container");
+
+    const deleteModal = document.getElementById("delete-modal");
+    const deleteModalTerm = document.getElementById("delete-modal-term");
+    const deleteCancelBtn = document.getElementById("delete-cancel-btn");
+    const deleteConfirmBtn = document.getElementById("delete-confirm-btn");
+
+    // =========================================================================
+    // 3. UTILITIES (Escape HTML, Toast, Doc ID, Speaker Button)
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeDocId(term, type) {
+      const cleanTerm = String(term || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      const prefix = type === "idiom" ? "idiom" : "word";
+      return `${prefix}_${cleanTerm || Date.now()}`;
+    }
+
+    function showToast(message, variant = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        warning: "bg-amber-600 text-white",
+        info: "bg-slate-900 text-white"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${styles[variant] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function speakerBtnHtml(text, size = "sm", extraClass = "") {
+      if (!text) return "";
+      const sizeClasses = {
+        xs: "w-6 h-6",
+        sm: "w-7 h-7",
+        md: "w-9 h-9",
+        lg: "w-11 h-11"
+      };
+      const iconSizes = {
+        xs: "w-3.5 h-3.5",
+        sm: "w-4 h-4",
+        md: "w-4 h-4",
+        lg: "w-5 h-5"
+      };
+      return `
+        <button
+          type="button"
+          data-speak="${escapeHtml(text)}"
+          title="Nghe phát âm chuẩn Anh-Mỹ"
+          aria-label="Nghe phát âm"
+          class="inline-flex items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white hover:border-brand-600 transition shrink-0 cursor-pointer ${sizeClasses[size] || sizeClasses.sm} ${extraClass}"
+        >
+          <svg class="${iconSizes[size] || iconSizes.sm} pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 4. US ENGLISH TEXT-TO-SPEECH (Web Speech API)
+    // =========================================================================
+    function loadPreferredUsVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+
+      const priorityNames = [
+        "Google US English",
+        "Microsoft Aria Online",
+        "Microsoft Jenny Online",
+        "Microsoft Guy Online",
+        "Samantha",
+        "Alex",
+        "Microsoft Zira",
+        "Microsoft David"
+      ];
+
+      for (const name of priorityNames) {
+        const found = voices.find(v => v.name.includes(name) && v.lang.toLowerCase().startsWith("en-us"));
+        if (found) {
+          preferredUsVoice = found;
+          return;
+        }
+      }
+      preferredUsVoice = voices.find(v => v.lang.toLowerCase() === "en-us")
+        || voices.find(v => v.lang.toLowerCase().startsWith("en-us"))
+        || voices.find(v => v.lang.toLowerCase().startsWith("en"))
+        || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadPreferredUsVoice();
+      window.speechSynthesis.onvoiceschanged = loadPreferredUsVoice;
+    }
+
+    function stopCurrentSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakingBtn) {
+        activeSpeakingBtn.classList.remove("speaking-active");
+        activeSpeakingBtn = null;
+      }
+    }
+
+    function speakText(text, btnElement = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Trình duyệt không hỗ trợ đọc âm thanh (Web Speech API).", "error");
+        return;
+      }
+      if (!text || !text.trim()) return;
+
+      stopCurrentSpeech();
+
+      const utterance = new SpeechSynthesisUtterance(text.trim());
+      utterance.lang = "en-US";
+      utterance.rate = speechRate;
+      if (preferredUsVoice) utterance.voice = preferredUsVoice;
+
+      if (btnElement) {
+        activeSpeakingBtn = btnElement;
+        btnElement.classList.add("speaking-active");
+      }
+
+      const cleanup = () => {
+        if (btnElement) btnElement.classList.remove("speaking-active");
+        if (activeSpeakingBtn === btnElement) activeSpeakingBtn = null;
+      };
+
+      utterance.onend = cleanup;
+      utterance.onerror = cleanup;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-speak]");
+      if (btn) {
+        e.stopPropagation();
+        speakText(btn.getAttribute("data-speak"), btn);
+      }
+    });
+
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        speechRate = parseFloat(btn.getAttribute("data-rate")) || 1.0;
+        document.querySelectorAll(".speed-btn").forEach((b) => {
+          b.classList.remove("bg-white", "text-brand-700", "shadow-xs", "font-bold");
+          b.classList.add("text-slate-600", "font-semibold");
+        });
+        btn.classList.add("bg-white", "text-brand-700", "shadow-xs", "font-bold");
+        btn.classList.remove("text-slate-600", "font-semibold");
+        showToast(`Đã chuyển tốc độ đọc giọng Mỹ sang ${speechRate}x`, "info");
+      });
+    });
+
+    // =========================================================================
+    // 5. SMART FREE-TIER MODEL RANKING & CLASSIFICATION
+    // =========================================================================
+    function extractVersionNumber(modelId) {
+      // Extract version numbers like 3.8, 2.5, 2.0, 1.5, 4
+      const match = String(modelId).match(/(\d+(?:\.\d+)?)/);
+      return match ? parseFloat(match[1]) : 1.0;
+    }
+
+    function classifyAndScoreModel(modelId) {
+      const id = String(modelId || "").toLowerCase().replace(/^models\//, "");
+      const version = extractVersionNumber(id);
+
+      const isFlashLite = id.includes("flash-lite") || id.includes("flash_lite");
+      const isFlash = id.includes("flash");
+      const isPreview = id.includes("preview");
+      const isExp = id.includes("exp");
+      const isLatest = id.includes("latest");
+      const isNeon = id.includes("neon");
+      const isUltra = id.includes("ultra");
+      const isPro = id.includes("pro");
+      const isThinking = id.includes("thinking");
+      const isGemma = id.includes("gemma");
+
+      // Tier 4 (Lowest): models notorious for limit: 0 / billing-only on Free Tier
+      if (isNeon || isUltra || (isPro && (isPreview || isExp))) {
+        return {
+          id,
+          tier: 4,
+          score: 100 + version * 5,
+          badge: "[Có thể cần Billing]"
+        };
+      }
+
+      // Tier 1 (Highest): Stable flash / flash-lite (no exp, preview, neon, thinking, pro, ultra)
+      if ((isFlashLite || isFlash) && !isExp && !isPreview && !isNeon && !isThinking && !isPro && !isUltra) {
+        // Give flash-lite & flash top priority, newer version ranked higher
+        const liteBonus = isFlashLite ? 2 : 4; // e.g., gemini-3.8-flash slightly above or right next to flash-lite
+        const latestPenalty = isLatest ? -15 : 0;
+        return {
+          id,
+          tier: 1,
+          score: 1000 + version * 20 + liteBonus + latestPenalty,
+          badge: "[Khuyên dùng Free Tier]"
+        };
+      }
+
+      // Tier 2: flash / flash-lite with preview or latest (or exp)
+      if ((isFlashLite || isFlash) && !isPro && !isUltra && !isNeon) {
+        return {
+          id,
+          tier: 2,
+          score: 700 + version * 20 + (isFlashLite ? 3 : 0),
+          badge: "[Khuyên dùng Free Tier]"
+        };
+      }
+
+      // Tier 3: Other gemini (pro, exp, thinking) and gemma
+      if (isPro) {
+        return {
+          id,
+          tier: 3,
+          score: 350 + version * 10,
+          badge: "[Có thể cần Billing]"
+        };
+      }
+
+      if (isGemma) {
+        return {
+          id,
+          tier: 3,
+          score: 380 + version * 5,
+          badge: "[Free Tier - Gemma]"
+        };
+      }
+
+      return {
+        id,
+        tier: 3,
+        score: 320 + version * 5,
+        badge: "[Tiêu chuẩn]"
+      };
+    }
+
+    async function fetchAndRankAvailableModels(apiKey) {
+      if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key trước khi quét model.");
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData?.error?.message || `HTTP ${res.status}`;
+        throw new Error(`Không thể quét danh sách model: ${msg}`);
+      }
+
+      const data = await res.json();
+      const rawModels = Array.isArray(data.models) ? data.models : [];
+
+      const filtered = rawModels
+        .filter((m) => {
+          const methods = m.supportedGenerationMethods || [];
+          if (!methods.includes("generateContent")) return false;
+          const nameLower = String(m.name || "").toLowerCase();
+          return !EXCLUDED_MODEL_KEYWORDS.some((kw) => nameLower.includes(kw));
+        })
+        .map((m) => {
+          const cleanId = String(m.name || "").replace(/^models\//, "");
+          const ranked = classifyAndScoreModel(cleanId);
+          return {
+            ...ranked,
+            displayName: m.displayName || cleanId
+          };
+        });
+
+      // Deduplicate by id & sort descending by score
+      const map = new Map();
+      filtered.forEach((item) => {
+        if (!map.has(item.id) || map.get(item.id).score < item.score) {
+          map.set(item.id, item);
+        }
+      });
+
+      const rankedList = Array.from(map.values()).sort((a, b) => b.score - a.score);
+      scannedModelsCache = rankedList;
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.SCANNED_MODELS, JSON.stringify(rankedList));
+      } catch (_) {}
+
+      return rankedList;
+    }
+
+    // =========================================================================
+    // 6. API SETTINGS & HEADER STATUS MANAGEMENT
+    // =========================================================================
+    function getStoredApiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.API_KEY) || "").trim();
+    }
+
+    function getStoredModel() {
+      return (localStorage.getItem(STORAGE_KEYS.MODEL) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+    }
+
+    function saveModelToStorage(modelId) {
+      const clean = String(modelId || DEFAULT_MODEL).replace(/^models\//, "").trim();
+      localStorage.setItem(STORAGE_KEYS.MODEL, clean);
+      populateModelDropdown(clean);
+      updateApiHeaderBadge();
+    }
+
+    function updateApiHeaderBadge() {
+      const key = getStoredApiKey();
+      const model = getStoredModel();
+
+      if (key) {
+        openSettingsBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition shadow-xs cursor-pointer";
+        apiStatusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0";
+        apiStatusLabel.textContent = `API Key • ${model}`;
+      } else {
+        openSettingsBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition shadow-xs cursor-pointer";
+        apiStatusDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0";
+        apiStatusLabel.textContent = "Chưa có API Key";
+      }
+    }
+
+    function populateModelDropdown(selectedModel = null) {
+      const targetModel = selectedModel || getStoredModel();
+
+      // Merge scanned models (if available) with preset models
+      const mergedMap = new Map();
+      scannedModelsCache.forEach((m) => mergedMap.set(m.id, m));
+      PRESET_MODELS.forEach((p) => {
+        if (!mergedMap.has(p.id)) {
+          mergedMap.set(p.id, classifyAndScoreModel(p.id));
+        }
+      });
+
+      const allModels = Array.from(mergedMap.values()).sort((a, b) => b.score - a.score);
+
+      const optionsHtml = allModels
+        .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} ${escapeHtml(m.badge)}</option>`)
+        .join("");
+
+      modelSelect.innerHTML = optionsHtml + `<option value="__custom__">✏️ Nhập tên model thủ công...</option>`;
+
+      const existsInOptions = allModels.some((m) => m.id === targetModel);
+      if (existsInOptions) {
+        modelSelect.value = targetModel;
+        customModelWrapper.classList.add("hidden");
+      } else {
+        modelSelect.value = "__custom__";
+        customModelInput.value = targetModel;
+        customModelWrapper.classList.remove("hidden");
+      }
+
+      renderScannedModelsPills();
+    }
+
+    function renderScannedModelsPills() {
+      if (!scannedModelsCache || scannedModelsCache.length === 0) {
+        scannedModelsSummary.classList.add("hidden");
+        return;
+      }
+
+      scannedModelsSummary.classList.remove("hidden");
+      scannedModelsCount.textContent = `${scannedModelsCache.length} model khả dụng`;
+      const activeId = getSelectedModelFromUI();
+
+      scannedModelsPills.innerHTML = scannedModelsCache
+        .slice(0, 12)
+        .map((m) => {
+          const isTier12 = m.tier <= 2;
+          const isCurrent = m.id === activeId;
+          const colorCls = isCurrent
+            ? "bg-brand-600 text-white border-brand-700"
+            : isTier12
+            ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+            : m.tier === 4
+            ? "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100"
+            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100";
+
+          return `
+            <button type="button" data-pick-model="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${colorCls}">
+              ${escapeHtml(m.id)}
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    scannedModelsPills.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-model]");
+      if (!btn) return;
+      const modelId = btn.getAttribute("data-pick-model");
+      modelSelect.value = modelId;
+      customModelWrapper.classList.add("hidden");
+      renderScannedModelsPills();
+    });
+
+    function getSelectedModelFromUI() {
+      if (modelSelect.value === "__custom__") {
+        return (customModelInput.value || DEFAULT_MODEL).replace(/^models\//, "").trim();
+      }
+      return (modelSelect.value || DEFAULT_MODEL).replace(/^models\//, "").trim();
+    }
+
+    function showSettingsStatus(htmlContent, type = "info") {
+      const styles = {
+        info: "bg-slate-50 border-slate-200 text-slate-700",
+        warning: "bg-amber-50 border-amber-200 text-amber-900",
+        success: "bg-emerald-50 border-emerald-200 text-emerald-900",
+        error: "bg-rose-50 border-rose-200 text-rose-900"
+      };
+      settingsStatusBox.className = `rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border ${styles[type] || styles.info}`;
+      settingsStatusBox.innerHTML = htmlContent;
+      settingsStatusBox.classList.remove("hidden");
+    }
+
+    function openSettingsModal() {
+      apiKeyInput.value = getStoredApiKey();
+      populateModelDropdown(getStoredModel());
+      settingsStatusBox.classList.add("hidden");
+      settingsModal.classList.remove("hidden");
+      settingsModal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    }
+
+    openSettingsBtn.addEventListener("click", openSettingsModal);
+    settingsCloseBtn.addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    toggleKeyVisibilityBtn.addEventListener("click", () => {
+      const isPass = apiKeyInput.type === "password";
+      apiKeyInput.type = isPass ? "text" : "password";
+      eyeIconOpen.classList.toggle("hidden", isPass);
+      eyeIconClosed.classList.toggle("hidden", !isPass);
+    });
+
+    modelSelect.addEventListener("change", () => {
+      if (modelSelect.value === "__custom__") {
+        customModelWrapper.classList.remove("hidden");
+        customModelInput.focus();
+      } else {
+        customModelWrapper.classList.add("hidden");
+      }
+      renderScannedModelsPills();
+    });
+
+    // Scan & auto-select best Free Tier model
+    scanModelsBtn.addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        showSettingsStatus("⚠️ Vui lòng dán <strong>Gemini API Key</strong> trước khi quét model.", "warning");
+        apiKeyInput.focus();
+        return;
+      }
+
+      scanModelsBtn.disabled = true;
+      showSettingsStatus("⏳ Đang quét <code>/v1beta/models</code> và xếp hạng model Free Tier tốt nhất...", "info");
+
+      try {
+        const ranked = await fetchAndRankAvailableModels(key);
+        if (ranked.length === 0) {
+          showSettingsStatus("⚠️ Không tìm thấy model nào hỗ trợ <code>generateContent</code> cho API Key này.", "warning");
+          return;
+        }
+        const bestModel = ranked[0];
+        populateModelDropdown(bestModel.id);
+        showSettingsStatus(
+          `✅ Tìm thấy <strong>${ranked.length}</strong> model khả dụng! Đã tự động chọn model đầu bảng: <strong>${escapeHtml(bestModel.id)}</strong> <span class="font-semibold text-emerald-700">${escapeHtml(bestModel.badge)}</span>. Nhấn <strong>Lưu cấu hình</strong> hoặc <strong>Kiểm tra kết nối</strong>.`,
+          "success"
+        );
+      } catch (err) {
+        showSettingsStatus(`❌ ${escapeHtml(err.message)}`, "error");
+      } finally {
+        scanModelsBtn.disabled = false;
+      }
+    });
+
+    // Save Settings
+    saveSettingsBtn.addEventListener("click", () => {
+      const key = apiKeyInput.value.trim();
+      const model = getSelectedModelFromUI();
+
+      if (!key) {
+        showSettingsStatus("⚠️ Vui lòng nhập Gemini API Key trước khi lưu.", "warning");
+        apiKeyInput.focus();
+        return;
+      }
+      if (!model) {
+        showSettingsStatus("⚠️ Vui lòng chọn hoặc nhập tên model hợp lệ.", "warning");
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+      saveModelToStorage(model);
+      showSettingsStatus(`✅ Đã lưu API Key và model <strong>${escapeHtml(model)}</strong> thành công!`, "success");
+      showToast(`Đã lưu cấu hình (${model})`, "success");
+    });
+
+    // Clear API Key
+    clearKeyBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      localStorage.removeItem(STORAGE_KEYS.SCANNED_MODELS);
+      scannedModelsCache = [];
+      apiKeyInput.value = "";
+      populateModelDropdown(DEFAULT_MODEL);
+      updateApiHeaderBadge();
+      showSettingsStatus("🗑️ Đã xóa API Key khỏi trình duyệt.", "info");
+      showToast("Đã xóa API Key khỏi trình duyệt.", "info");
+    });
+
+    // =========================================================================
+    // 7. SHARED GEMINI API CALLER WITH AUTO-FALLBACK (LIMIT: 0 / DEPRECATED)
+    // =========================================================================
+    function isFallbackTriggerError(status, message) {
+      const msg = String(message || "").toLowerCase();
+      if (status === 429 || status === 404) return true;
+      const triggers = [
+        "limit: 0",
+        "resource_exhausted",
+        "quota",
+        "429",
+        "no longer available",
+        "not found",
+        "404",
+        "not supported",
+        "deprecated",
+        "billing"
+      ];
+      return triggers.some((t) => msg.includes(t));
+    }
+
+    function summarizeErrorReason(status, rawMessage) {
+      const msg = String(rawMessage || "");
+      const lower = msg.toLowerCase();
+      if (lower.includes("limit: 0")) return "limit: 0 (không hỗ trợ Free Tier)";
+      if (lower.includes("no longer available") || lower.includes("deprecated")) return "model cũ đã ngừng hỗ trợ";
+      if (status === 404 || lower.includes("not found")) return "không tìm thấy model (404)";
+      if (status === 429 || lower.includes("quota") || lower.includes("resource_exhausted")) return "vượt hạn mức quota (429)";
+      if (lower.includes("not supported")) return "không hỗ trợ phương thức generateContent";
+      return msg.slice(0, 140) || `Lỗi HTTP ${status}`;
+    }
+
+    async function invokeSingleGeminiModel(apiKey, modelId, prompt, options = {}) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const generationConfig = {
+        temperature: options.temperature ?? 0.35
+      };
+
+      if (options.jsonMode) {
+        generationConfig.responseMimeType = "application/json";
+        if (options.responseSchema) {
+          generationConfig.responseSchema = options.responseSchema;
+        }
+      }
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig
+      };
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let errMessage = `HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          errMessage = errJson?.error?.message || errMessage;
+        } catch (_) {
+          const txt = await response.text().catch(() => "");
+          if (txt) errMessage = txt.slice(0, 300);
+        }
+        const err = new Error(errMessage);
+        err.status = response.status;
+        throw err;
+      }
+
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        const err = new Error("Gemini không trả về nội dung văn bản hợp lệ.");
+        err.status = 500;
+        throw err;
+      }
+      return text;
+    }
+
+    /**
+     * Shared caller with smart Free-Tier Auto-Fallback (up to 5 backup models).
+     * Used for both "Kiểm tra kết nối" and "Tra cứu từ/idiom".
+     */
+    async function callGeminiWithFallback(prompt, options = {}) {
+      const apiKey = (options.apiKey || getStoredApiKey()).trim();
+      const initialModel = (options.model || getStoredModel()).replace(/^models\//, "").trim();
+      const onStatusUpdate = typeof options.onStatusUpdate === "function" ? options.onStatusUpdate : () => {};
+
+      if (!apiKey) {
+        throw new Error("Bạn chưa cấu hình Gemini API Key. Hãy nhấn nút 'Cài đặt API Key' ở góc trên phải để nhập key miễn phí.");
+      }
+
+      const triedModels = new Set();
+      const failedAttempts = [];
+      let currentModel = initialModel;
+      let backupQueue = [];
+      let hasScanned = false;
+      const MAX_BACKUPS = 5;
+      let backupsTried = 0;
+
+      while (currentModel) {
+        triedModels.add(currentModel);
+        try {
+          const rawText = await invokeSingleGeminiModel(apiKey, currentModel, prompt, options);
+
+          // If we fell back to a different model and succeeded, auto-save it!
+          const switched = currentModel !== initialModel;
+          if (switched) {
+            saveModelToStorage(currentModel);
+            const okMsg = `✅ Đã tự động chuyển sang model ${currentModel} (hỗ trợ Free Tier) và lưu cấu hình!`;
+            onStatusUpdate(okMsg, "success");
+            showToast(okMsg, "success");
+          }
+
+          return { text: rawText, modelUsed: currentModel, switched, failedAttempts };
+        } catch (err) {
+          const status = err.status || 0;
+          const rawMsg = err.message || "Lỗi kết nối";
+          const shortReason = summarizeErrorReason(status, rawMsg);
+
+          failedAttempts.push({ model: currentModel, reason: shortReason, rawMessage: rawMsg });
+
+          // If it's an invalid API key (400/403 API_KEY_INVALID), do not waste fallback attempts
+          const lowerMsg = rawMsg.toLowerCase();
+          if (lowerMsg.includes("api key not valid") || lowerMsg.includes("api_key_invalid") || status === 401) {
+            const authErr = new Error("API Key không hợp lệ hoặc đã bị thu hồi. Vui lòng kiểm tra lại tại Google AI Studio.");
+            authErr.failedAttempts = failedAttempts;
+            throw authErr;
+          }
+
+          const shouldFallback = isFallbackTriggerError(status, rawMsg);
+          if (!shouldFallback || backupsTried >= MAX_BACKUPS) {
+            break;
+          }
+
+          // Build backup queue if empty by scanning /v1beta/models once
+          if (!hasScanned) {
+            hasScanned = true;
+            onStatusUpdate(`⚠️ Model ${currentModel} bị lỗi ${shortReason}. Đang quét danh sách model Free Tier khả dụng...`, "warning");
+
+            let scanned = [];
+            try {
+              scanned = await fetchAndRankAvailableModels(apiKey);
+            } catch (_) {
+              scanned = scannedModelsCache.length ? scannedModelsCache : [];
+            }
+
+            // Combine scanned ranked list + reliable preset flash models
+            const candidateIds = [];
+            const seen = new Set();
+            [...scanned, ...PRESET_MODELS].forEach((m) => {
+              if (!seen.has(m.id) && !triedModels.has(m.id)) {
+                seen.add(m.id);
+                candidateIds.push(m.id);
+              }
+            });
+            backupQueue = candidateIds;
+          }
+
+          // Pick next model from backupQueue
+          let nextModel = null;
+          while (backupQueue.length > 0) {
+            const candidate = backupQueue.shift();
+            if (!triedModels.has(candidate)) {
+              nextModel = candidate;
+              break;
+            }
+          }
+
+          if (!nextModel) break;
+
+          backupsTried++;
+          onStatusUpdate(
+            `⚠️ Model ${currentModel} bị lỗi ${shortReason}. Đang tự động chuyển sang ${nextModel} (lần dự phòng ${backupsTried}/${MAX_BACKUPS})...`,
+            "warning"
+          );
+          currentModel = nextModel;
+        }
+      }
+
+      const finalErr = new Error(
+        failedAttempts.length > 1
+          ? `Đã thử ${failedAttempts.length} model nhưng tất cả đều thất bại (có thể tài khoản đã hết hạn mức Free Tier).`
+          : `Model ${initialModel} thất bại: ${failedAttempts[0]?.rawMessage || "Lỗi không xác định"}`
+      );
+      finalErr.failedAttempts = failedAttempts;
+      throw finalErr;
+    }
+
+    // Test Connection Button inside Settings Modal (Uses shared Auto-Fallback)
+    testConnectionBtn.addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      const model = getSelectedModelFromUI();
+
+      if (!key) {
+        showSettingsStatus("⚠️ Vui lòng nhập Gemini API Key trước khi kiểm tra kết nối.", "warning");
+        apiKeyInput.focus();
+        return;
+      }
+
+      testConnectionBtn.disabled = true;
+      showSettingsStatus(`⏳ Đang kiểm tra kết nối với model <strong>${escapeHtml(model)}</strong>...`, "info");
+
+      try {
+        const res = await callGeminiWithFallback(
+          "Reply with only the single word: OK",
+          {
+            apiKey: key,
+            model,
+            jsonMode: false,
+            temperature: 0,
+            onStatusUpdate: (msg, type) => {
+              showSettingsStatus(escapeHtml(msg), type === "success" ? "success" : "warning");
+            }
+          }
+        );
+
+        // Save key automatically on successful test so user doesn't lose working config
+        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        saveModelToStorage(res.modelUsed);
+
+        if (res.switched) {
+          showSettingsStatus(
+            `✅ Đã tự động chuyển sang model <strong>${escapeHtml(res.modelUsed)}</strong> (hỗ trợ Free Tier) và lưu cấu hình thành công!`,
+            "success"
+          );
+        } else {
+          showSettingsStatus(
+            `✅ Kết nối thành công với model <strong>${escapeHtml(res.modelUsed)}</strong>! Cấu hình đã được lưu.`,
+            "success"
+          );
+        }
+      } catch (err) {
+        const attempts = err.failedAttempts || [];
+        let listHtml = "";
+        if (attempts.length > 0) {
+          listHtml = `
+            <ul class="mt-2 space-y-1 list-disc list-inside text-xs">
+              ${attempts.map(a => `<li><strong>${escapeHtml(a.model)}</strong>: ${escapeHtml(a.reason)}</li>`).join("")}
+            </ul>
+          `;
+        }
+        showSettingsStatus(
+          `❌ <strong>Kết nối thất bại:</strong> ${escapeHtml(err.message)}${listHtml}
+          <div class="mt-2.5 pt-2 border-t border-rose-200">
+            👉 Kiểm tra hạn mức Free Tier theo từng model tại:
+            <a href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer" class="font-bold underline text-rose-800 hover:text-rose-950">https://ai.dev/rate-limit ↗</a>
+          </div>`,
+          "error"
+        );
+      } finally {
+        testConnectionBtn.disabled = false;
+      }
+    });
+
+    // =========================================================================
+    // 8. LOCALSTORAGE VOCABULARY LIBRARY (SEED + SAVE + DELETE + IMPORT/EXPORT)
+    // =========================================================================
+    function loadLibraryFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LIBRARY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) savedItems = parsed;
+        }
+      } catch (err) {
+        console.error("Error reading saved library:", err);
+        savedItems = [];
+      }
+
+      // Seed complete 7-section "develop" sample on first visit
+      const hasSeeded = localStorage.getItem(STORAGE_KEYS.SEEDED);
+      if (!hasSeeded && savedItems.length === 0) {
+        savedItems = [SEED_DEVELOP_ENTRY];
+        persistLibrary();
+        localStorage.setItem(STORAGE_KEYS.SEEDED, "1");
+      }
+
+      // Load cached scanned models if available
+      try {
+        const rawModels = localStorage.getItem(STORAGE_KEYS.SCANNED_MODELS);
+        if (rawModels) {
+          const parsedModels = JSON.parse(rawModels);
+          if (Array.isArray(parsedModels)) scannedModelsCache = parsedModels;
+        }
+      } catch (_) {}
+    }
+
+    function persistLibrary() {
+      try {
+        savedItems.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(savedItems));
+      } catch (err) {
+        showToast("Bộ nhớ localStorage đầy. Hãy xuất JSON sao lưu và xóa bớt từ cũ.", "error");
+      }
+    }
+
+    function saveCurrentResult() {
+      if (!currentResult) return;
+      const docId = normalizeDocId(currentResult.term, currentResult.type);
+      const payload = {
+        ...currentResult,
+        _docId: docId,
+        savedAt: Date.now()
+      };
+
+      const idx = savedItems.findIndex((i) => i._docId === docId);
+      if (idx >= 0) savedItems[idx] = payload;
+      else savedItems.unshift(payload);
+
+      persistLibrary();
+      renderSidebar();
+      updateSaveButtonState();
+      showToast(`Đã lưu "${currentResult.term}" vào Kho từ!`, "success");
+    }
+
+    function deleteSavedItem(docId) {
+      const target = savedItems.find((i) => i._docId === docId);
+      savedItems = savedItems.filter((i) => i._docId !== docId);
+      persistLibrary();
+      renderSidebar();
+      updateSaveButtonState();
+      showToast(`Đã xóa "${target?.term || ""}" khỏi Kho từ.`, "info");
+    }
+
+    function isTermSaved(term, type) {
+      if (!term) return false;
+      const docId = normalizeDocId(term, type);
+      return savedItems.some((item) => item._docId === docId);
+    }
+
+    function findSavedItem(queryTerm, mode) {
+      const normalizedQuery = queryTerm.toLowerCase().trim();
+      return savedItems.find((item) => {
+        const matchTerm = (item.term || "").toLowerCase().trim() === normalizedQuery;
+        if (!matchTerm) return false;
+        if (mode === "auto") return true;
+        return item.type === mode;
+      });
+    }
+
+    // Export JSON
+    exportJsonBtn.addEventListener("click", () => {
+      if (savedItems.length === 0) {
+        showToast("Kho từ đang trống, chưa có dữ liệu để xuất.", "info");
+        return;
+      }
+      const dataStr = JSON.stringify(savedItems, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.download = `ielts-vocab-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất ${savedItems.length} mục ra tệp JSON!`, "success");
+    });
+
+    // Import JSON
+    importJsonBtn.addEventListener("click", () => {
+      importJsonInput.value = "";
+      importJsonInput.click();
+    });
+
+    importJsonInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported)) {
+            throw new Error("Tệp JSON phải là danh sách mảng các từ đã lưu.");
+          }
+          let addedCount = 0;
+          imported.forEach((item) => {
+            if (!item || !item.term) return;
+            const type = item.type === "idiom" ? "idiom" : "word";
+            const docId = item._docId || normalizeDocId(item.term, type);
+            const normalized = {
+              ...item,
+              type,
+              _docId: docId,
+              savedAt: item.savedAt || Date.now()
+            };
+            const idx = savedItems.findIndex((x) => x._docId === docId);
+            if (idx >= 0) savedItems[idx] = normalized;
+            else savedItems.unshift(normalized);
+            addedCount++;
+          });
+          persistLibrary();
+          renderSidebar();
+          updateSaveButtonState();
+          showToast(`Đã nhập thành công ${addedCount} mục từ tệp JSON!`, "success");
+        } catch (err) {
+          showToast(`Lỗi nhập JSON: ${err.message}`, "error");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // =========================================================================
+    // 9. SIDEBAR RENDERING & INTERACTIONS
+    // =========================================================================
+    function renderSidebar() {
+      savedCountEl.textContent = savedItems.length;
+
+      const q = sidebarSearchQuery.toLowerCase().trim();
+      const filtered = savedItems.filter((item) => {
+        const matchType = activeFilter === "all" || item.type === activeFilter;
+        const matchQuery =
+          !q ||
+          (item.term || "").toLowerCase().includes(q) ||
+          (item.shortMeaning || "").toLowerCase().includes(q);
+        return matchType && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        savedListEl.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </div>
+            <p class="text-xs font-semibold text-slate-600">${savedItems.length === 0 ? "Chưa có từ nào được lưu" : "Không tìm thấy kết quả phù hợp"}</p>
+            <p class="text-[11px] text-slate-400 mt-1">${savedItems.length === 0 ? "Tra cứu một từ rồi nhấn 'Lưu từ này' để xem lại nhanh." : "Thử xóa bộ lọc hoặc tìm từ khác."}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const activeDocId = currentResult ? normalizeDocId(currentResult.term, currentResult.type) : null;
+
+      savedListEl.innerHTML = filtered
+        .map((item) => {
+          const isSelected = item._docId === activeDocId;
+          const badgeClass =
+            item.type === "idiom"
+              ? "bg-amber-100 text-amber-800 border-amber-200"
+              : "bg-brand-100 text-brand-800 border-brand-200";
+          const badgeLabel = item.type === "idiom" ? "Idiom" : "Word";
+
+          return `
+            <div
+              data-open-saved="${escapeHtml(item._docId)}"
+              class="group p-3 rounded-xl border transition cursor-pointer ${
+                isSelected
+                  ? "bg-brand-50/80 border-brand-300 shadow-xs"
+                  : "bg-white border-slate-200/80 hover:border-brand-300 hover:bg-slate-50"
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(item.term)}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${badgeClass}">${badgeLabel}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(item.shortMeaning || "")}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${speakerBtnHtml(item.term, "xs")}
+                  <button
+                    type="button"
+                    data-delete-saved="${escapeHtml(item._docId)}"
+                    title="Xóa từ này"
+                    class="w-6 h-6 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    savedListEl.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-saved]");
+      if (delBtn) {
+        e.stopPropagation();
+        const docId = delBtn.getAttribute("data-delete-saved");
+        const item = savedItems.find((i) => i._docId === docId);
+        if (item) {
+          pendingDeleteId = docId;
+          deleteModalTerm.textContent = `"${item.term}"`;
+          deleteModal.classList.remove("hidden");
+          deleteModal.classList.add("flex");
+        }
+        return;
+      }
+
+      const card = e.target.closest("[data-open-saved]");
+      if (card) {
+        const docId = card.getAttribute("data-open-saved");
+        const item = savedItems.find((i) => i._docId === docId);
+        if (item) {
+          searchInput.value = item.term;
+          modeSelect.value = item.type === "idiom" ? "idiom" : "word";
+          displayResult(item, true);
+          closeMobileSidebar();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+    });
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add("hidden");
+      deleteModal.classList.remove("flex");
+    }
+    deleteCancelBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    deleteConfirmBtn.addEventListener("click", () => {
+      if (pendingDeleteId) {
+        const idToDelete = pendingDeleteId;
+        closeDeleteModal();
+        deleteSavedItem(idToDelete);
+      }
+    });
+
+    document.querySelectorAll(".sidebar-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".sidebar-filter-btn").forEach((b) => {
+          b.classList.remove("bg-white", "text-brand-700", "shadow-xs");
+          b.classList.add("text-slate-600");
+        });
+        btn.classList.add("bg-white", "text-brand-700", "shadow-xs");
+        btn.classList.remove("text-slate-600");
+        renderSidebar();
+      });
+    });
+
+    sidebarSearchEl.addEventListener("input", (e) => {
+      sidebarSearchQuery = e.target.value;
+      renderSidebar();
+    });
+
+    function openMobileSidebar() {
+      sidebarEl.classList.remove("-translate-x-full");
+      sidebarBackdrop.classList.remove("hidden");
+    }
+    function closeMobileSidebar() {
+      sidebarEl.classList.add("-translate-x-full");
+      sidebarBackdrop.classList.add("hidden");
+    }
+    openSidebarBtn.addEventListener("click", openMobileSidebar);
+    closeSidebarBtn.addEventListener("click", closeMobileSidebar);
+    sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+    // =========================================================================
+    // 10. GEMINI PROMPTS & SAFE JSON PARSING
+    // =========================================================================
+    function buildPrompt(queryTerm, mode) {
+      const commonRules = `Bạn là giáo viên IELTS và chuyên gia ngôn ngữ học tiếng Anh (giọng Anh-Mỹ US) dạy cho học viên Việt Nam hướng tới IELTS 5.5 - 7.0+.
+Toàn bộ giải thích, tên vị trí ngữ pháp, mẹo phát âm và bản dịch phải viết bằng tiếng Việt tự nhiên, rõ ràng, dễ hiểu.
+Tất cả phiên âm IPA PHẢI là chuẩn Anh-Mỹ (US English, ví dụ dùng /ɚ/, /ɑː/, /t̬/ khi cần).
+QUAN TRỌNG: Chỉ trả về DUY NHẤT một đối tượng JSON hợp lệ (không thêm văn bản giải thích ngoài JSON).`;
+
+      const wordJsonShape = `{
+  "type": "word",
+  "term": "${queryTerm}",
+  "shortMeaning": "Nghĩa tiếng Việt ngắn gọn dưới 10 từ",
+  "rootInfo": {
+    "partOfSpeech": "Từ loại (VD: Verb / Noun / Adjective)",
+    "ipaUs": "/phiên âm IPA chuẩn Mỹ/",
+    "vietnamesePronunciation": "cách đọc mô phỏng có viết HOA âm nhấn",
+    "usPronunciationTip": "Mẹo đọc chuẩn Mỹ",
+    "englishMeaning": "English definition",
+    "vietnameseMeaning": "Nghĩa tiếng Việt chi tiết",
+    "ieltsUsage": "Cách dùng trong IELTS Speaking & Writing",
+    "ieltsExampleEn": "1 câu ví dụ chuẩn IELTS",
+    "ieltsExampleVi": "Dịch nghĩa tiếng Việt"
+  },
+  "rootPositions": [
+    { "positionName": "Tên vị trí trong câu", "explanation": "Giải thích ngắn", "exampleEn": "Ví dụ tiếng Anh", "exampleVi": "Dịch tiếng Việt" }
+  ],
+  "wordFamily": [
+    {
+      "word": "từ họ hàng",
+      "partOfSpeech": "Noun / Verb / Adj / Adv",
+      "ipaUs": "/IPA Mỹ/",
+      "usPronunciationTip": "Mẹo đọc Mỹ",
+      "vietnameseMeaning": "Nghĩa tiếng Việt",
+      "positions": [
+        { "positionName": "Vị trí trong câu", "exampleEn": "Ví dụ tiếng Anh", "exampleVi": "Dịch tiếng Việt" }
+      ]
+    }
+  ],
+  "synonyms": {
+    "lowerBand": [
+      { "word": "...", "band": "Band 4.5 - 5.0", "ipaUs": "/.../", "vietnameseMeaning": "...", "exampleEn": "...", "exampleVi": "..." }
+    ],
+    "higherBand": [
+      { "word": "...", "band": "Band 6.5 - 7.5+", "ipaUs": "/.../", "vietnameseMeaning": "...", "exampleEn": "...", "exampleVi": "..." }
+    ]
+  },
+  "antonyms": [
+    { "word": "...", "ipaUs": "/.../", "vietnameseMeaning": "...", "exampleEn": "...", "exampleVi": "..." }
+  ],
+  "collocations": [
+    { "phrase": "...", "ipaUs": "/.../", "vietnameseMeaning": "...", "exampleEn": "...", "exampleVi": "..." }
+  ],
+  "upgradeAndMistakes": {
+    "paraphrase": {
+      "band5En": "Câu cơ bản Band 5.0",
+      "band65En": "Câu nâng cấp Band 6.5+",
+      "explanation": "Giải thích lý do ăn điểm"
+    },
+    "commonMistakes": [
+      { "wrongSentence": "Câu sai người Việt hay mắc", "correctSentence": "Câu sửa lại cho đúng", "explanation": "Giải thích lỗi sai" }
+    ]
+  }
+}`;
+
+      const idiomJsonShape = `{
+  "type": "idiom",
+  "term": "${queryTerm}",
+  "shortMeaning": "Nghĩa tiếng Việt ngắn gọn dưới 10 từ",
+  "idiomInfo": {
+    "ipaUs": "/IPA chuẩn Mỹ cả cụm/",
+    "usPronunciationTip": "Mẹo nối âm & nhấn giọng Mỹ",
+    "tone": "Sắc thái (VD: Informal / Tự nhiên trong công sở / Hài hước)",
+    "englishMeaning": "English meaning",
+    "vietnameseMeaning": "Nghĩa tiếng Việt đầy đủ",
+    "literalMeaning": "Nghĩa đen của từng từ/hình ảnh gốc",
+    "figurativeMeaning": "Nghĩa bóng thực tế",
+    "realLifeUsage": "Cách sử dụng thực tế & tình huống nên dùng",
+    "whenToAvoid": "Tình huống nên tránh dùng"
+  },
+  "meetingDialogue": {
+    "situation": "Mô tả ngắn tình huống trong cuộc họp (Meeting)",
+    "speakerAEn": "Lời thoại nhân vật A bằng tiếng Anh",
+    "speakerBEn": "Lời thoại nhân vật B (có chứa idiom) bằng tiếng Anh",
+    "translationVi": "Dịch nghĩa tiếng Việt cả 2 lượt thoại"
+  },
+  "officeDialogue": {
+    "situation": "Mô tả ngắn tình huống nơi văn phòng (Office/Workplace)",
+    "speakerAEn": "Lời thoại nhân vật A bằng tiếng Anh",
+    "speakerBEn": "Lời thoại nhân vật B (có chứa idiom) bằng tiếng Anh",
+    "translationVi": "Dịch nghĩa tiếng Việt cả 2 lượt thoại"
+  },
+  "dailyLifeDialogue": {
+    "situation": "Mô tả ngắn tình huống đời sống hàng ngày (Daily Life)",
+    "speakerAEn": "Lời thoại nhân vật A bằng tiếng Anh",
+    "speakerBEn": "Lời thoại nhân vật B (có chứa idiom) bằng tiếng Anh",
+    "translationVi": "Dịch nghĩa tiếng Việt cả 2 lượt thoại"
+  }
+}`;
+
+      if (mode === "word") {
+        return `${commonRules}
+Phân tích chi tiết từ/cụm từ "${queryTerm}" theo đúng khung Word Family IELTS 5.5+ gồm 7 phần (rootPositions đủ mọi vị trí có thể trong câu; wordFamily từ 4-6 từ liên quan và mỗi từ đủ các vị trí + ví dụ; synonyms chia lowerBand 2-3 từ và higherBand 3-4 từ; antonyms 3-4 từ; collocations 4-5 cụm; commonMistakes 2 lỗi).
+Trả về JSON theo đúng cấu trúc sau:
+${wordJsonShape}`;
+      }
+
+      if (mode === "idiom") {
+        return `${commonRules}
+Phân tích chuyên sâu thành ngữ (Idiom) "${queryTerm}" theo đúng 5 phần: (1) Nghĩa chi tiết Anh-Việt + Nghĩa đen vs Nghĩa bóng, (2) Cách dùng thực tế & sắc thái, (3) Hội thoại mẫu A-B trong Meeting, (4) Hội thoại mẫu A-B nơi Văn phòng, (5) Hội thoại mẫu A-B trong Đời sống hàng ngày.
+Trả về JSON theo đúng cấu trúc sau:
+${idiomJsonShape}`;
+      }
+
+      return `${commonRules}
+Tự động nhận diện xem "${queryTerm}" là **Thành ngữ (Idiom)** hay **Từ vựng/Cụm từ học thuật (Word Family)**:
+- Nếu là Idiom (ví dụ: drop the ball, ahead of the game, bite the bullet, piece of cake...): trả về JSON theo cấu trúc Idiom (type = "idiom"):
+${idiomJsonShape}
+- Nếu là Từ vựng / Cụm từ thông thường (ví dụ: develop, environment, sustainable...): trả về JSON theo cấu trúc Word Family 7 phần (type = "word", đủ vị trí trong câu, 4-6 từ Word Family, đồng/trái nghĩa, 4-5 collocations, paraphrase & 2 lỗi sai):
+${wordJsonShape}`;
+    }
+
+    function safeParseJson(rawText) {
+      let cleaned = String(rawText || "").trim();
+      // Strip markdown code fences if model wraps JSON
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+      // Fallback: extract substring from first '{' to last '}'
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(cleaned);
+    }
+
+    // =========================================================================
+    // 11. SEARCH WORKFLOW
+    // =========================================================================
+    async function executeSearch(rawTerm, mode = "auto", forceRefresh = false) {
+      const term = (rawTerm || "").trim();
+      if (!term) return;
+
+      stopCurrentSpeech();
+
+      // Open immediately from localStorage cache if saved and not forceRefresh
+      if (!forceRefresh) {
+        const cached = findSavedItem(term, mode);
+        if (cached) {
+          displayResult(cached, true);
+          return;
+        }
+      }
+
+      // Check API key before calling Gemini
+      if (!getStoredApiKey()) {
+        showToast("Vui lòng nhập Gemini API Key để tra cứu từ mới!", "warning");
+        openSettingsModal();
+        return;
+      }
+
+      // Show loading state
+      errorState.classList.add("hidden");
+      cacheBanner.classList.add("hidden");
+      resultContainer.classList.add("hidden");
+      loadingFallbackLog.innerHTML = "";
+      loadingFallbackLog.classList.add("hidden");
+      loadingState.classList.remove("hidden");
+      searchSubmitBtn.disabled = true;
+      searchSubmitBtn.classList.add("opacity-70", "cursor-not-allowed");
+
+      try {
+        const prompt = buildPrompt(term, mode);
+        const res = await callGeminiWithFallback(prompt, {
+          jsonMode: true,
+          temperature: 0.35,
+          onStatusUpdate: (msg, type) => {
+            loadingFallbackLog.classList.remove("hidden");
+            const line = document.createElement("div");
+            line.className = type === "success" ? "font-bold text-emerald-700" : "font-medium text-amber-900";
+            line.textContent = msg;
+            loadingFallbackLog.appendChild(line);
+          }
+        });
+
+        const parsed = safeParseJson(res.text);
+        if (!parsed.term) parsed.term = term;
+        if (!parsed.type) parsed.type = parsed.idiomInfo ? "idiom" : "word";
+
+        displayResult(parsed, false);
+      } catch (err) {
+        loadingState.classList.add("hidden");
+        errorMessageEl.textContent = err.message || "Không thể kết nối đến Gemini API.";
+
+        const attempts = err.failedAttempts || [];
+        if (attempts.length > 0) {
+          errorAttemptsBox.innerHTML = `
+            <div class="font-bold text-rose-900">Chi tiết các model đã thử (${attempts.length}):</div>
+            <ul class="list-disc list-inside space-y-1">
+              ${attempts.map(a => `<li><strong class="font-mono">${escapeHtml(a.model)}</strong>: ${escapeHtml(a.reason)}</li>`).join("")}
+            </ul>
+          `;
+          errorAttemptsBox.classList.remove("hidden");
+        } else {
+          errorAttemptsBox.classList.add("hidden");
+        }
+        errorState.classList.remove("hidden");
+      } finally {
+        searchSubmitBtn.disabled = false;
+        searchSubmitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+      }
+    }
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      executeSearch(searchInput.value, modeSelect.value, false);
+    });
+
+    errorRetryBtn.addEventListener("click", () => {
+      executeSearch(searchInput.value, modeSelect.value, true);
+    });
+
+    errorOpenSettingsBtn.addEventListener("click", openSettingsModal);
+
+    bannerReanalyzeBtn.addEventListener("click", () => {
+      if (currentResult) {
+        executeSearch(currentResult.term, currentResult.type, true);
+      }
+    });
+
+    document.querySelectorAll(".sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sampleTerm = btn.getAttribute("data-sample");
+        const sampleMode = btn.getAttribute("data-sample-mode") || "auto";
+        searchInput.value = sampleTerm;
+        modeSelect.value = sampleMode;
+        executeSearch(sampleTerm, sampleMode, false);
+      });
+    });
+
+    // =========================================================================
+    // 12. RENDER RESULT (WORD FAMILY 7 SECTIONS & IDIOM 5 SECTIONS)
+    // =========================================================================
+    function displayResult(data, fromCache = false) {
+      currentResult = data;
+      loadingState.classList.add("hidden");
+      errorState.classList.add("hidden");
+
+      if (fromCache) cacheBanner.classList.remove("hidden");
+      else cacheBanner.classList.add("hidden");
+
+      if (data.type === "idiom" && data.idiomInfo) {
+        resultContainer.innerHTML = renderIdiomTemplate(data);
+      } else {
+        resultContainer.innerHTML = renderWordFamilyTemplate(data);
+      }
+
+      resultContainer.classList.remove("hidden");
+      attachResultToolbarListeners();
+      renderSidebar();
+    }
+
+    function updateSaveButtonState() {
+      const saveBtn = document.getElementById("result-save-btn");
+      if (!saveBtn || !currentResult) return;
+      const saved = isTermSaved(currentResult.term, currentResult.type);
+      if (saved) {
+        saveBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer";
+        saveBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Đã lưu</span>
+        `;
+      } else {
+        saveBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition cursor-pointer";
+        saveBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span>Lưu từ này</span>
+        `;
+      }
+    }
+
+    function attachResultToolbarListeners() {
+      const saveBtn = document.getElementById("result-save-btn");
+      const reanalyzeBtn = document.getElementById("result-reanalyze-btn");
+
+      if (saveBtn) saveBtn.addEventListener("click", saveCurrentResult);
+      if (reanalyzeBtn) {
+        reanalyzeBtn.addEventListener("click", () => {
+          if (currentResult) executeSearch(currentResult.term, currentResult.type, true);
+        });
+      }
+      updateSaveButtonState();
+    }
+
+    // -------------------------------------------------------------------------
+    // A. WORD FAMILY TEMPLATE (7 SECTIONS)
+    // -------------------------------------------------------------------------
+    function renderWordFamilyTemplate(data) {
+      const r = data.rootInfo || {};
+      const positions = data.rootPositions || [];
+      const family = data.wordFamily || [];
+      const lowerSyn = data.synonyms?.lowerBand || [];
+      const higherSyn = data.synonyms?.higherBand || [];
+      const antonyms = data.antonyms || [];
+      const collocations = data.collocations || [];
+      const paraphrase = data.upgradeAndMistakes?.paraphrase || {};
+      const mistakes = data.upgradeAndMistakes?.commonMistakes || [];
+
+      return `
+        <!-- Top Action Toolbar & Quick Nav -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 flex-wrap">
+              ${speakerBtnHtml(data.term, "lg")}
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(data.term)}</h2>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-100 text-brand-800 border border-brand-200">${escapeHtml(r.partOfSpeech || "Word Family")}</span>
+                </div>
+                <div class="flex items-center gap-2.5 mt-1 flex-wrap text-sm">
+                  <span class="font-mono font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(r.ipaUs || "")}</span>
+                  ${r.vietnamesePronunciation ? `<span class="text-slate-600">Đọc Mỹ: <strong class="text-slate-900">${escapeHtml(r.vietnamesePronunciation)}</strong></span>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="result-save-btn" type="button"></button>
+              <button id="result-reanalyze-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" title="Tra lại bằng AI">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden sm:inline">Tra lại bằng AI</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100">
+            <a href="#sec-1" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">1. Thông tin gốc</a>
+            <a href="#sec-2" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">2. Vị trí trong câu</a>
+            <a href="#sec-3" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">3. Word Family (${family.length})</a>
+            <a href="#sec-4" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">4. Đồng nghĩa</a>
+            <a href="#sec-5" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">5. Trái nghĩa</a>
+            <a href="#sec-6" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">6. Collocations</a>
+            <a href="#sec-7" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-brand-100 hover:text-brand-800 whitespace-nowrap transition">7. Nâng cấp &amp; Lỗi sai</a>
+          </div>
+        </div>
+
+        <!-- SECTION 1: ROOT INFO -->
+        <section id="sec-1" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="text-lg font-bold text-slate-900">Thông tin từ gốc &amp; Cách dùng trong IELTS</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Nghĩa tiếng Việt</div>
+              <p class="text-sm sm:text-base font-semibold text-slate-900">${escapeHtml(r.vietnameseMeaning || "")}</p>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">English Meaning</div>
+              <p class="text-sm text-slate-700 italic">${escapeHtml(r.englishMeaning || "")}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-brand-50/50 border border-brand-100 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Mẹo phát âm chuẩn Mỹ (US)</div>
+              <p class="text-sm text-slate-700">${escapeHtml(r.usPronunciationTip || "")}</p>
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-700 pt-2">Ứng dụng trong IELTS (Speaking &amp; Writing)</div>
+              <p class="text-sm text-slate-700">${escapeHtml(r.ieltsUsage || "")}</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/70 flex items-start gap-3">
+            ${speakerBtnHtml(r.ieltsExampleEn, "sm", "mt-0.5")}
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Ví dụ chuẩn IELTS</div>
+              <p class="text-sm sm:text-base font-medium text-slate-900">${escapeHtml(r.ieltsExampleEn || "")}</p>
+              <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(r.ieltsExampleVi || "")}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: ALL POSITIONS OF ROOT WORD -->
+        <section id="sec-2" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h3 class="text-lg font-bold text-slate-900">Tất cả vị trí của "${escapeHtml(data.term)}" trong câu</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${positions
+              .map(
+                (p, idx) => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-brand-100 text-brand-800">Vị trí ${idx + 1}</span>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(p.positionName)}</h4>
+                </div>
+                ${p.explanation ? `<p class="text-xs text-slate-500">${escapeHtml(p.explanation)}</p>` : ""}
+                <div class="pt-1 flex items-start gap-2.5">
+                  ${speakerBtnHtml(p.exampleEn, "xs", "mt-0.5")}
+                  <div class="text-sm">
+                    <p class="font-medium text-slate-900">${escapeHtml(p.exampleEn)}</p>
+                    <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(p.exampleVi)}</p>
+                  </div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- SECTION 3: WORD FAMILY -->
+        <section id="sec-3" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+            <h3 class="text-lg font-bold text-slate-900">Word Family (Gia đình từ &amp; Vị trí trong câu)</h3>
+          </div>
+          <div class="space-y-4">
+            ${family
+              .map(
+                (wf) => `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                <div class="p-4 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    ${speakerBtnHtml(wf.word, "sm")}
+                    <span class="text-lg font-extrabold text-slate-900">${escapeHtml(wf.word)}</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">${escapeHtml(wf.partOfSpeech)}</span>
+                    <span class="font-mono text-xs font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(wf.ipaUs)}</span>
+                  </div>
+                  <div class="text-sm font-semibold text-slate-800">${escapeHtml(wf.vietnameseMeaning)}</div>
+                </div>
+                <div class="p-4 space-y-3">
+                  ${
+                    wf.usPronunciationTip
+                      ? `<p class="text-xs text-slate-600 bg-white px-3 py-2 rounded-lg border border-slate-200/70"><strong class="text-brand-700">Mẹo đọc Mỹ:</strong> ${escapeHtml(wf.usPronunciationTip)}</p>`
+                      : ""
+                  }
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    ${(wf.positions || [])
+                      .map(
+                        (pos) => `
+                      <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+                        <div class="text-xs font-bold text-brand-700">${escapeHtml(pos.positionName)}</div>
+                        <div class="flex items-start gap-2">
+                          ${speakerBtnHtml(pos.exampleEn, "xs", "mt-0.5")}
+                          <div class="text-xs sm:text-sm">
+                            <p class="font-medium text-slate-900">${escapeHtml(pos.exampleEn)}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(pos.exampleVi)}</p>
+                          </div>
+                        </div>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- SECTION 4: SYNONYMS BY BAND -->
+        <section id="sec-4" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+            <h3 class="text-lg font-bold text-slate-900">Từ đồng nghĩa (Synonyms) theo cấp độ IELTS</h3>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-800">Cấp thấp hơn (Cơ bản)</h4>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">Band 4.5 - 5.0</span>
+              </div>
+              <div class="space-y-2.5">
+                ${lowerSyn
+                  .map(
+                    (s) => `
+                  <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      ${speakerBtnHtml(s.word, "xs")}
+                      <span class="font-bold text-slate-900 text-sm">${escapeHtml(s.word)}</span>
+                      <span class="font-mono text-xs text-slate-500">${escapeHtml(s.ipaUs)}</span>
+                      <span class="text-xs text-slate-700 font-medium">— ${escapeHtml(s.vietnameseMeaning)}</span>
+                    </div>
+                    <div class="flex items-start gap-2 pl-1 pt-1">
+                      ${speakerBtnHtml(s.exampleEn, "xs", "mt-0.5")}
+                      <div class="text-xs">
+                        <p class="text-slate-800 font-medium">${escapeHtml(s.exampleEn)}</p>
+                        <p class="text-slate-500">${escapeHtml(s.exampleVi)}</p>
+                      </div>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-emerald-900">Cấp cao hơn (Ăn điểm học thuật)</h4>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Band 6.5 - 7.5+</span>
+              </div>
+              <div class="space-y-2.5">
+                ${higherSyn
+                  .map(
+                    (s) => `
+                  <div class="p-3.5 rounded-xl bg-white border border-emerald-200/70 space-y-1.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      ${speakerBtnHtml(s.word, "xs")}
+                      <span class="font-bold text-emerald-950 text-sm">${escapeHtml(s.word)}</span>
+                      <span class="font-mono text-xs text-emerald-700">${escapeHtml(s.ipaUs)}</span>
+                      <span class="text-xs text-slate-700 font-medium">— ${escapeHtml(s.vietnameseMeaning)}</span>
+                    </div>
+                    <div class="flex items-start gap-2 pl-1 pt-1">
+                      ${speakerBtnHtml(s.exampleEn, "xs", "mt-0.5")}
+                      <div class="text-xs">
+                        <p class="text-slate-800 font-medium">${escapeHtml(s.exampleEn)}</p>
+                        <p class="text-slate-500">${escapeHtml(s.exampleVi)}</p>
+                      </div>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: ANTONYMS -->
+        <section id="sec-5" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+            <h3 class="text-lg font-bold text-slate-900">Từ trái nghĩa (Antonyms)</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${antonyms
+              .map(
+                (a) => `
+              <div class="p-4 rounded-xl bg-rose-50/40 border border-rose-200/70 space-y-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${speakerBtnHtml(a.word, "xs")}
+                  <span class="font-bold text-rose-950 text-sm">${escapeHtml(a.word)}</span>
+                  <span class="font-mono text-xs text-rose-700">${escapeHtml(a.ipaUs)}</span>
+                  <span class="text-xs font-semibold text-slate-700">— ${escapeHtml(a.vietnameseMeaning)}</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  ${speakerBtnHtml(a.exampleEn, "xs", "mt-0.5")}
+                  <div class="text-xs sm:text-sm">
+                    <p class="font-medium text-slate-900">${escapeHtml(a.exampleEn)}</p>
+                    <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(a.exampleVi)}</p>
+                  </div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- SECTION 6: COLLOCATIONS -->
+        <section id="sec-6" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-violet-600 text-white text-xs font-bold flex items-center justify-center">6</span>
+            <h3 class="text-lg font-bold text-slate-900">Collocations &amp; Giới từ đi kèm (IELTS 5.5+)</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${collocations
+              .map(
+                (c) => `
+              <div class="p-4 rounded-xl bg-violet-50/40 border border-violet-200/70 space-y-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${speakerBtnHtml(c.phrase, "xs")}
+                  <span class="font-bold text-violet-950 text-sm">${escapeHtml(c.phrase)}</span>
+                  ${c.ipaUs ? `<span class="font-mono text-[11px] text-violet-700">${escapeHtml(c.ipaUs)}</span>` : ""}
+                </div>
+                <p class="text-xs font-semibold text-slate-700">${escapeHtml(c.vietnameseMeaning)}</p>
+                <div class="flex items-start gap-2 pt-1">
+                  ${speakerBtnHtml(c.exampleEn, "xs", "mt-0.5")}
+                  <div class="text-xs sm:text-sm">
+                    <p class="font-medium text-slate-900">${escapeHtml(c.exampleEn)}</p>
+                    <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(c.exampleVi)}</p>
+                  </div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- SECTION 7: PARAPHRASE & COMMON MISTAKES -->
+        <section id="sec-7" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center">7</span>
+            <h3 class="text-lg font-bold text-slate-900">Nâng cấp câu (Paraphrase) &amp; Lỗi sai cần tránh</h3>
+          </div>
+
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 sm:p-5 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Nâng cấp câu: Band 5.0 → Band 6.5+</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">Band 5.0 (Cơ bản)</span>
+                <div class="flex items-start gap-2">
+                  ${speakerBtnHtml(paraphrase.band5En, "xs", "mt-0.5")}
+                  <p class="text-sm text-slate-700">${escapeHtml(paraphrase.band5En || "")}</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-emerald-300 shadow-xs space-y-1.5">
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Band 6.5+ (Nâng cấp)</span>
+                <div class="flex items-start gap-2">
+                  ${speakerBtnHtml(paraphrase.band65En, "xs", "mt-0.5")}
+                  <p class="text-sm font-semibold text-slate-900">${escapeHtml(paraphrase.band65En || "")}</p>
+                </div>
+              </div>
+            </div>
+            ${paraphrase.explanation ? `<p class="text-xs sm:text-sm text-indigo-900 bg-white/80 p-3 rounded-xl border border-indigo-100"><strong>Lý do ăn điểm:</strong> ${escapeHtml(paraphrase.explanation)}</p>` : ""}
+          </div>
+
+          <div class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Lỗi sai người Việt hay mắc</div>
+            ${mistakes
+              .map(
+                (m) => `
+              <div class="rounded-xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-900">
+                    <span class="font-bold text-rose-600 mr-1">❌ Sai:</span>
+                    <span class="line-through decoration-rose-400">${escapeHtml(m.wrongSentence)}</span>
+                  </div>
+                  <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 flex items-start gap-2">
+                    ${speakerBtnHtml(m.correctSentence, "xs", "mt-0.5")}
+                    <div>
+                      <span class="font-bold text-emerald-700 mr-1">✅ Đúng:</span>
+                      <span class="font-medium">${escapeHtml(m.correctSentence)}</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600"><strong>Giải thích:</strong> ${escapeHtml(m.explanation)}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // B. IDIOM DEEP-DIVE TEMPLATE (5 SECTIONS: Meaning, Usage, Meeting, Office, Daily)
+    // -------------------------------------------------------------------------
+    function renderDialogueSection(num, id, title, badgeText, badgeCls, d) {
+      if (!d) return "";
+      return `
+        <section id="${id}" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">${num}</span>
+              <h3 class="text-lg font-bold text-slate-900">${title}</h3>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${badgeCls}">${badgeText}</span>
+          </div>
+          ${d.situation ? `<p class="text-xs sm:text-sm text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80"><strong>Tình huống:</strong> ${escapeHtml(d.situation)}</p>` : ""}
+          <div class="space-y-2.5">
+            <div class="flex items-start gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">A</span>
+              <p class="text-sm text-slate-900 flex-1">${escapeHtml(d.speakerAEn || "")}</p>
+              ${speakerBtnHtml(d.speakerAEn, "xs", "mt-0.5")}
+            </div>
+            <div class="flex items-start gap-2.5 bg-brand-50/70 p-3.5 rounded-xl border border-brand-200/80">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">B</span>
+              <p class="text-sm font-semibold text-slate-900 flex-1">${escapeHtml(d.speakerBEn || "")}</p>
+              ${speakerBtnHtml(d.speakerBEn, "xs", "mt-0.5")}
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <strong>Dịch nghĩa:</strong> ${escapeHtml(d.translationVi || "")}
+          </p>
+        </section>
+      `;
+    }
+
+    function renderIdiomTemplate(data) {
+      const info = data.idiomInfo || {};
+      // Support both new dedicated dialogue fields and legacy dialogueExamples array
+      const meeting = data.meetingDialogue || data.dialogueExamples?.[0];
+      const office = data.officeDialogue || data.dialogueExamples?.[1];
+      const daily = data.dailyLifeDialogue || data.dialogueExamples?.[2];
+
+      return `
+        <!-- Top Action Toolbar & Quick Nav -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 flex-wrap">
+              ${speakerBtnHtml(data.term, "lg")}
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(data.term)}</h2>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Idiom</span>
+                  ${info.tone ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(info.tone)}</span>` : ""}
+                </div>
+                <div class="flex items-center gap-2.5 mt-1 flex-wrap text-sm">
+                  <span class="font-mono font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(info.ipaUs || "")}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="result-save-btn" type="button"></button>
+              <button id="result-reanalyze-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden sm:inline">Tra lại bằng AI</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100">
+            <a href="#idiom-1" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900 whitespace-nowrap transition">1. Nghĩa đen &amp; Nghĩa bóng</a>
+            <a href="#idiom-2" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900 whitespace-nowrap transition">2. Cách dùng &amp; Sắc thái</a>
+            <a href="#idiom-3" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900 whitespace-nowrap transition">3. Hội thoại Meeting</a>
+            <a href="#idiom-4" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900 whitespace-nowrap transition">4. Hội thoại Văn phòng</a>
+            <a href="#idiom-5" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900 whitespace-nowrap transition">5. Hội thoại Đời sống</a>
+          </div>
+        </div>
+
+        <!-- IDIOM SECTION 1: DETAILED MEANING (LITERAL vs FIGURATIVE) -->
+        <section id="idiom-1" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="text-lg font-bold text-slate-900">Nghĩa chi tiết Anh - Việt (Nghĩa đen vs Nghĩa bóng)</h3>
+          </div>
+          ${info.usPronunciationTip ? `<p class="text-xs sm:text-sm text-slate-700 bg-brand-50/50 border border-brand-100 p-3.5 rounded-xl"><strong class="text-brand-800">Mẹo phát âm &amp; nối âm chuẩn Mỹ:</strong> ${escapeHtml(info.usPronunciationTip)}</p>` : ""}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Nghĩa tiếng Việt</div>
+              <p class="text-base font-bold text-slate-900">${escapeHtml(info.vietnameseMeaning || "")}</p>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">English Meaning</div>
+              <p class="text-sm text-slate-700 italic">${escapeHtml(info.englishMeaning || "")}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-2.5">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Nghĩa đen (Literal)</div>
+                <p class="text-sm text-slate-800 mt-0.5">${escapeHtml(info.literalMeaning || "")}</p>
+              </div>
+              <div class="pt-2 border-t border-amber-200/60">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Nghĩa bóng (Figurative)</div>
+                <p class="text-sm text-slate-800 mt-0.5">${escapeHtml(info.figurativeMeaning || "")}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- IDIOM SECTION 2: REAL-LIFE USAGE & TONE -->
+        <section id="idiom-2" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h3 class="text-lg font-bold text-slate-900">Cách dùng thực tế &amp; Sắc thái</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Tình huống nên dùng</div>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(info.realLifeUsage || "")}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50/50 border border-rose-200/80 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-800">Tình huống nên tránh</div>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(info.whenToAvoid || "")}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- IDIOM SECTION 3: MEETING DIALOGUE -->
+        ${renderDialogueSection(3, "idiom-3", "Hội thoại mẫu trong Meeting (Cuộc họp)", "Meeting", "bg-indigo-100 text-indigo-800", meeting)}
+
+        <!-- IDIOM SECTION 4: OFFICE DIALOGUE -->
+        ${renderDialogueSection(4, "idiom-4", "Hội thoại mẫu nơi Văn phòng (Office / Workplace)", "Office", "bg-emerald-100 text-emerald-800", office)}
+
+        <!-- IDIOM SECTION 5: DAILY LIFE DIALOGUE -->
+        ${renderDialogueSection(5, "idiom-5", "Hội thoại mẫu trong Đời sống hàng ngày (Daily Life)", "Daily Life", "bg-amber-100 text-amber-800", daily)}
+      `;
+    }
+
+    // =========================================================================
+    // 13. BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener("load", () => {
+      loadLibraryFromStorage();
+      updateApiHeaderBadge();
+      populateModelDropdown(getStoredModel());
+      renderSidebar();
+
+      // Open the pre-seeded "develop" (or most recent saved item) immediately for instant preview
+      if (savedItems.length > 0) {
+        const initialItem = savedItems.find((i) => i._docId === "word_develop") || savedItems[0];
+        displayResult(initialItem, true);
+      }
+    });
+  </script>
+</body>
+</html>
